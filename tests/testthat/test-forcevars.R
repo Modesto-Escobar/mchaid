@@ -108,3 +108,14 @@ test_that("the forced splits reach the data of the interactive tree", {
   pg <- tree_html(f2l, note = "Source", dir = new_dir("forced"))
   expect_match(pg$data$options$note, "^Source\n\\* ")
 })
+
+test_that("a forced split that is not significant is binary with exhaustive CHAID too", {
+  set.seed(7)
+  dn <- tt[rep(seq_len(nrow(tt)), tt$Freq), ]
+  dn$Freq <- 1
+  dn$noise <- factor(sample(letters[1:4], nrow(dn), TRUE))
+  fn <- mchaid(Survived ~ Class + Sex + Age + noise, dn, weights = Freq, minnode = 30, minsplit = 60, forcevars = "noise",
+               exhaust = TRUE)
+  expect_identical(rootvar(fn), "noise")
+  expect_equal(nch1(fn), 2L)
+})

@@ -48,8 +48,8 @@ tree_html(x, main = NULL, note = NULL, treestyle = c("boxes", "classic"),
     rest of the data are not), which is a consideration if the page is to be shared.}
   \item{collapse}{depth from which the branches start collapsed (the default, \code{NULL}, shows the whole tree).}
   \item{dir}{folder where the page is written; by default a new folder in the temporary directory of the session. An existing
-    folder is accepted if it is empty or holds a page written by this package (which is replaced); if it holds anything else the
-    page is not written and there is an error.}
+    folder is accepted if it is empty or holds a page written by this package, whose files are overwritten (nothing is
+    deleted: any other file of the folder is kept); if it holds anything else the page is not written and there is an error.}
   \item{...}{not used.}
 }
 \details{

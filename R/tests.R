@@ -196,11 +196,25 @@
 # For unordered variables the Stata command mchaid sums the terms i = 0..g-2 of the formula of the Stirling
 # number of the second kind S(C, g) (sum over i = 0..g-1), so its multiplier is S(C, g) - (-1)^(g-1)/(g-1)!;
 # exact = TRUE gives S(C, g) (Kass, 1980).
-.bonferroni <- function(g, C, type, exhaust, exact = FALSE) {
-  if (exhaust) return(if (type == "u") g * (g - 1) / 2 else g * (g^2 - 1) / 2)
+# Exhaustive CHAID (Biggs et al., 1991) does not depend on g: it is the number of pairs of categories compared
+# while merging, one pair at a time, from C categories down to two. With i categories there are i(i-1)/2 pairs if
+# they are unordered, i-1 if they are ordered and 2i-3 if they are ordered with a floating "missing" one (float).
+.bonferroni <- function(g, C, type, exhaust, exact = FALSE, float = FALSE) {
+  if (exhaust) {
+    if (type == "u") return(C * (C^2 - 1) / 6)
+    return(if (float) (C - 1)^2 else C * (C - 1) / 2)
+  }
   if (type == "u") {
-    i <- 0:(g - if (exact) 1 else 2)
-    return(sum((-1)^i * (g - i)^C / (factorial(i) * factorial(g - i))))
+    S <- .stirling2(C, g)
+    return(if (exact) S else S - (-1)^(g - 1) / factorial(g - 1))
   }
   choose(C - 1, g - 1)
+}
+
+# Stirling number of the second kind S(n, k), by the recurrence S(i, j) = j S(i-1, j) + S(i-1, j-1): the alternating
+# sum of the explicit formula loses all its precision when there are many categories
+.stirling2 <- function(n, k) {
+  s <- c(1, numeric(k))                                          # S(0, 0), ..., S(0, k)
+  for (i in seq_len(n)) s <- c(0, seq_len(k) * s[-1L] + s[-(k + 1L)])
+  s[k + 1L]
 }

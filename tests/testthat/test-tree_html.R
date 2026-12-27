@@ -81,3 +81,17 @@ test_that("the interactive tree in the classic style is built", {
   ## the page of the boxes is as before
   expect_null(tree_html(fc, dir = new_dir("boxes"))$data$options$treestyle)
 })
+
+test_that("writing the page again keeps the other files of the folder", {
+  dk <- new_dir("proyecto")
+  tree_html(fit, dir = dk)
+  writeLines("notes", file.path(dk, "notes.txt"))
+  writeLines("mine", file.path(dk, "scripts", "mine.js"))
+  dir.create(file.path(dk, "data"))
+  writeLines("1", file.path(dk, "data", "raw.csv"))
+  pg <- tree_html(fm, dir = dk)
+  expect_identical(readLines(file.path(dk, "notes.txt")), "notes")
+  expect_identical(readLines(file.path(dk, "scripts", "mine.js")), "mine")
+  expect_identical(readLines(file.path(dk, "data", "raw.csv")), "1")
+  expect_match(paste(readLines(pg$file, warn = FALSE), collapse = ""), "mpg", fixed = TRUE)   # the page is the new one
+})

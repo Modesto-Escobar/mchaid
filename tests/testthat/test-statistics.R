@@ -55,3 +55,19 @@ test_that("the decimals of the mean, median and SD are formatted", {
   expect_identical(mchaid:::.fmtd(7.5, 0), "8")
   expect_identical(mchaid:::.fmtd(NA_real_, 1), "")
 })
+
+test_that("the Bonferroni multipliers stay exact with many categories", {
+  expect_equal(mchaid:::.bonferroni(39, 40, "u", FALSE, TRUE), choose(40, 2))
+  expect_equal(mchaid:::.bonferroni(51, 52, "u", FALSE, TRUE), choose(52, 2))
+  expect_equal(mchaid:::.bonferroni(5, 10, "u", FALSE, TRUE), 42525)          # S(10, 5)
+  expect_equal(mchaid:::.bonferroni(2, 40, "u", FALSE, TRUE), 2^39 - 1)
+})
+
+test_that("the multiplier of exhaustive CHAID counts the pairs compared while merging", {
+  pairs <- function(C, f) sum(vapply(2:C, f, 0))
+  for (C in c(2, 5, 12)) {
+    expect_equal(mchaid:::.bonferroni(2, C, "u", TRUE), pairs(C, function(i) i * (i - 1) / 2))
+    expect_equal(mchaid:::.bonferroni(2, C, "o", TRUE), pairs(C, function(i) i - 1))
+    expect_equal(mchaid:::.bonferroni(2, C, "o", TRUE, float = TRUE), pairs(C, function(i) 2 * i - 3))
+  }
+})

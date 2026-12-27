@@ -4,8 +4,9 @@
 # folder of the package with the files of the page (D3, scripts, styles and fonts)
 .www_dir <- function() system.file("www", package = "mchaid")
 
-# page: folder 'dir' with index.html, styles/ and scripts/. An existing folder is accepted if it is empty or holds a page of this package
-# (which is replaced); otherwise nothing is written and there is an error.
+# page: folder 'dir' with index.html, styles/ and scripts/. An existing folder is accepted if it is empty or holds a page of this package,
+# whose files are overwritten; nothing is ever deleted, so any other file of the folder is kept. Otherwise nothing is written and there is
+# an error.
 .create_html <- function(dir, styles, scripts, json, title) {
   www <- .www_dir()
   if (!nzchar(www)) stop("the package files were not found (is 'mchaid' installed?)")
@@ -13,14 +14,12 @@
   if (dir.exists(dir) && length(list.files(dir, all.files = TRUE, no.. = TRUE)) > 0L) {          # an empty folder is accepted
     ok <- file.exists(indexfile) && any(grepl("<!--(mchaid|rD3tree) Project-->", readLines(indexfile, warn = FALSE, encoding = "UTF-8")))
     if (!ok) stop("directory '", dir, "' already exists and is not empty nor a page of 'mchaid': use another folder or empty it")
-    unlink(dir, recursive = TRUE)
   }
-  if (!dir.exists(dir)) dir.create(dir, recursive = TRUE)
-  dir.create(file.path(dir, "styles"))
-  dir.create(file.path(dir, "scripts"))
-  file.copy(file.path(www, styles), file.path(dir, "styles"))
-  file.copy(file.path(www, c("Roboto-Regular-latin.woff2", "Roboto-Regular-latin-ext.woff2")), file.path(dir, "styles"))
-  file.copy(file.path(www, scripts), file.path(dir, "scripts"))
+  dir.create(file.path(dir, "styles"), recursive = TRUE, showWarnings = FALSE)
+  dir.create(file.path(dir, "scripts"), showWarnings = FALSE)
+  put <- function(files, to) file.copy(file.path(www, files), file.path(dir, to), overwrite = TRUE, copy.mode = FALSE)
+  put(c(styles, "Roboto-Regular-latin.woff2", "Roboto-Regular-latin-ext.woff2"), "styles")
+  put(scripts, "scripts")
   json <- gsub("</", "<\\/", json, fixed = TRUE)
   html <- c("<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">",
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<!--mchaid Project-->",

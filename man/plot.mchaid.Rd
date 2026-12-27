@@ -91,7 +91,7 @@ With \code{dir} the same tree is also written as an interactive HTML page (see \
   \item{dir}{if given, the graph is drawn and, after it, the same tree is written as an interactive HTML page in this folder, with
     \code{\link{tree_html}} and the same arguments (\code{cex} does not apply to the page). The path of the page is written and, in an
     interactive session, the page is opened in the browser. An existing folder is accepted if it is empty or holds a page written by
-    this package (which is replaced); the package \pkg{jsonlite} is needed.}
+    this package (whose files are overwritten; nothing is deleted); the package \pkg{jsonlite} is needed.}
   \item{...}{not used.}
 }
 \details{

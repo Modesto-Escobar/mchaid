@@ -37,6 +37,10 @@ criterion (AICc of the normal linear model) decides, and, if it is also equal, t
 \code{set.seed()}. A node is not split if the response does not vary in it or if it has no more than
 \code{minsplit} cases.
 
+Groups without variation of the response and different means are taken as different without doubt
+(\eqn{F} infinite, p = 0). The Stata command takes p = 1 then, because \code{regress} gives no
+\eqn{F}, and so did this package up to 0.9.5.
+
 Not ported from the Stata command: the options \code{svy}, \code{permute} and \code{respalpha}.
 }
 \value{

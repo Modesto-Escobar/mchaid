@@ -55,3 +55,50 @@ test_that("asnetCoin() marks the forced splits", {
   expect_identical(sum(an$nodes$forced), sum(an$nodes$type != "node" & an$nodes$variable %in% c("Sex", "Age")))
   expect_true(any(an$nodes$forced))
 })
+
+## ---- exhaustive CHAID
+
+## four categories with clearly different responses, and two more that add nothing
+four <- local({
+  set.seed(21)
+  d <- data.frame(x = factor(rep(letters[1:4], each = 200)))
+  d$y <- factor(vapply(as.integer(d$x), function(i) sample(1:4, 1, prob = replace(rep(1, 4), i, 7)), 1L))
+  d
+})
+
+test_that("exhaustive CHAID keeps the best partition, not the last one of two groups", {
+  f <- mchaid(y ~ x, four, minnode = 20, minsplit = 40, maxbranch = 1, exhaust = TRUE)
+  expect_equal(f$N_clusters, 4L)
+  ## two categories with the same response are joined: three groups are better than two or four
+  d <- four
+  d$x <- factor(ifelse(d$x %in% c("a", "b"), sample(c("a", "b"), nrow(d), TRUE), as.character(d$x)))
+  d$y[d$x %in% c("a", "b")] <- factor(sample(1:2, sum(d$x %in% c("a", "b")), TRUE), levels = 1:4)
+  f <- mchaid(y ~ x, d, minnode = 20, minsplit = 40, maxbranch = 1, exhaust = TRUE)
+  expect_identical(mchaid_node_labels(f, FALSE), c("x in {a, b}", "x = c", "x = d"))
+  ## the multiplier is that of the pairs compared from the four categories, C (C^2 - 1) / 6 = 10
+  raw <- mchaid:::.lr_table(rowsum(diag(4)[as.integer(d$y), ], c(1, 1, 2, 3)[as.integer(d$x)]))[1]
+  expect_equal(f$splitp[1, 1], raw * 10)
+})
+
+## with many unordered categories (15 or more) the multiplier of Biggs et al. does not hold the error at its nominal
+## level (see ?mchaid): this checks a moderate number
+test_that("exhaustive CHAID is adjusted for the number of categories", {
+  set.seed(22)
+  split <- replicate(200, {
+    d <- data.frame(y = factor(sample(0:1, 600, TRUE)), x = factor(sample(1:6, 600, TRUE)))
+    mchaid(y ~ x, d, minnode = 10, minsplit = 20, maxbranch = 1, exhaust = TRUE)$N_clusters > 1L
+  })
+  expect_lte(mean(split), 0.07)
+})
+
+## ---- formula
+
+test_that("variables removed with '-' are not splitting variables", {
+  d <- data.frame(y = factor(rep(0:1, 200)), a = rep(1:2, each = 200), z = rep(0:1, 200), w = 1)
+  used <- function(formula, ...) names(mchaid(formula, d, minnode = 20, minsplit = 40, ...)$predictors)
+  expect_identical(used(y ~ . - z - w), "a")
+  expect_identical(used(y ~ . - z, weights = w), "a")
+  expect_identical(used(y ~ a + z - z), "a")
+  expect_identical(used(y ~ . - z - w, unordered = "z"), c("z", "a"))   # asked for in 'unordered'
+  expect_error(used(y ~ a - a), "No independent variables")
+})

@@ -89,9 +89,12 @@ net$links
 set.seed(1)
 fit2 <- maid(mpg ~ cyl + gear + carb, data = mtcars, unordered = "carb", minnode = 5, minsplit = 10)
 asnetCoin(fit2, build = FALSE)$nodes[, c("name", "label", "type", "n", "mean", "sd")]
-\dontrun{
-asnetCoin(fit, dir = "tree_netcoin")                 # needs the netCoin package
-asnetCoin(fit, size = "depth", lwidth = "pct_of_parent", ltext = "p")
-asnetCoin(fit2, color = "dev", nodeBipolar = TRUE)
+
+if (requireNamespace("netCoin", quietly = TRUE)) {
+  # the interactive page of the network, written in a temporary folder
+  page <- asnetCoin(fit, dir = file.path(tempdir(), "tree_netcoin"))
+  # other options of the network
+  net2 <- asnetCoin(fit, size = "depth", lwidth = "pct_of_parent", ltext = "p")
+  net3 <- asnetCoin(fit2, color = "dev", nodeBipolar = TRUE)
 }
 }

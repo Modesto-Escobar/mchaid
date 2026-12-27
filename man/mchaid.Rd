@@ -6,7 +6,8 @@ Grows a CHAID tree (Chi-square Automatic Interaction Detection; Kass, 1980) for 
 response variable. The categories of every splitting variable are merged when they are not
 significantly different, the variable with the smallest Bonferroni-adjusted p-value splits the
 node, and the process continues in every new node. This is a port of the Stata command
-\code{mchaid} (Escobar, based on \code{chaid} by Luchman) and gives the same trees.
+\code{mchaid} (Escobar, based on \code{chaid} by Luchman) and gives the same trees, except with
+\code{exhaust = TRUE} (see that argument).
 }
 \usage{
 mchaid(formula, data, ordered = NULL, unordered = NULL, xtile = NULL,
@@ -18,7 +19,9 @@ mchaid(formula, data, ordered = NULL, unordered = NULL, xtile = NULL,
 }
 \arguments{
   \item{formula}{a formula \code{response ~ x1 + x2 + ...}. \code{response ~ .} uses all the other
-    columns of \code{data} as splitting variables.}
+    columns of \code{data} as splitting variables, and \code{response ~ . - x1} all of them but
+    \code{x1}. A variable named in \code{ordered}, \code{unordered} or \code{xtile} is a splitting
+    variable whatever the formula says.}
   \item{data}{a data frame.}
   \item{ordered, unordered}{character vectors with the names of the splitting variables treated as
     ordered (only adjacent categories are merged) or unordered (any categories can be merged). A
@@ -47,8 +50,17 @@ mchaid(formula, data, ordered = NULL, unordered = NULL, xtile = NULL,
     proportional-odds (ordered logit) model instead of those of a multinomial logit. The default is
     \code{is.ordered(response)}.}
   \item{adj}{logical. Bonferroni adjustment of the p-values of the splitting test.}
-  \item{exhaust}{logical. Exhaustive CHAID (Biggs, de Ville and Suen, 1991): the merging continues
-    until only two categories remain.}
+  \item{exhaust}{logical. Exhaustive CHAID (Biggs, de Ville and Suen, 1991): the most similar
+    categories are merged, whatever \code{mergalpha}, until only two groups remain, and of all the
+    partitions found on the way (the initial one included) the one with the smallest p-value is kept.
+    The Bonferroni multiplier is the number of pairs compared from the \eqn{C} categories of the
+    variable down to two: \eqn{C(C^2-1)/6} if it is unordered, \eqn{C(C-1)/2} if it is ordered and
+    \eqn{(C-1)^2} if it is ordered with a floating missing category. This multiplier is much smaller
+    than the number of partitions, so with many unordered categories it does not hold the type I error
+    at its nominal level (in simulations with a binary response, \code{spltalpha = 0.05} and no
+    association: about 3\% of splits with 8 categories or fewer, 11\% with 15 and 23\% with 20). The
+    Stata command and the versions of this package up to 0.9.5 kept the last partition (always two
+    groups) and used another multiplier.}
   \item{ordtable}{logical. For the final splitting test of an ordered variable use the
     likelihood-ratio test of the whole cross-tabulation, as for unordered variables, instead of a
     single linear term of the group code. Not available with \code{dvordered}.}

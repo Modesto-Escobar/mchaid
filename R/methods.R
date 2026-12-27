@@ -7,21 +7,21 @@ mchaid_node_labels <- function(x, numbers = TRUE) {
 
 # frequencies, percentages, tests of association between the response and the nodes, risk estimate
 .results <- function(x) {
-  F <- x$freq
-  k <- nrow(F)
-  J <- ncol(F)
-  N <- sum(F)
-  E <- outer(rowSums(F), colSums(F)) / N
-  chi2 <- sum((F - E)^2 / E)
-  pos <- F > 0
-  lr <- 2 * sum(F[pos] * log(F[pos] / E[pos]))
+  freq <- x$freq
+  k <- nrow(freq)
+  J <- ncol(freq)
+  N <- sum(freq)
+  E <- outer(rowSums(freq), colSums(freq)) / N
+  chi2 <- sum((freq - E)^2 / E)
+  pos <- freq > 0
+  lr <- 2 * sum(freq[pos] * log(freq[pos] / E[pos]))
   df <- (k - 1) * (J - 1)
   m <- min(k, J) - 1
   V <- if (m >= 1) sqrt(chi2 / (N * m)) else NA_real_
-  list(freq = F, rowpct = 100 * F / rowSums(F), colpct = 100 * sweep(F, 2, colSums(F), "/"),
+  list(freq = freq, rowpct = 100 * freq / rowSums(freq), colpct = 100 * sweep(freq, 2, colSums(freq), "/"),
        N = N, df = df, chi2 = chi2, p = if (df > 0) .chi2tail(df, chi2) else NA_real_,
        chi2_lr = lr, p_lr = if (df > 0) .chi2tail(df, lr) else NA_real_, CramersV = V,
-       risk = 1 - sum(apply(F, 1, max)) / N, risk_root = 1 - max(colSums(F)) / N)
+       risk = 1 - sum(apply(freq, 1, max)) / N, risk_root = 1 - max(colSums(freq)) / N)
 }
 
 print.mchaid <- function(x, ...) {
@@ -155,12 +155,12 @@ predict.mchaid <- function(object, newdata = NULL, type = c("node", "class", "pr
 
 classification <- function(x, positive = NULL) {
   if (!inherits(x, "mchaid")) stop("'x' must be an object returned by mchaid()")
-  F <- x$freq
-  L <- ncol(F)
-  C <- matrix(0, L, L, dimnames = list(colnames(F), colnames(F)))
-  for (i in seq_len(nrow(F))) {
-    p <- which.max(F[i, ])
-    C[, p] <- C[, p] + F[i, ]
+  freq <- x$freq
+  L <- ncol(freq)
+  C <- matrix(0, L, L, dimnames = list(colnames(freq), colnames(freq)))
+  for (i in seq_len(nrow(freq))) {
+    p <- which.max(freq[i, ])
+    C[, p] <- C[, p] + freq[i, ]
   }
   n <- sum(C)
   S <- t(vapply(seq_len(L), function(i) {
@@ -171,10 +171,10 @@ classification <- function(x, positive = NULL) {
     100 * c(tp / (tp + fn), tn / (tn + fp), tp / (tp + fp), tn / (tn + fn), fp / (fp + tn), fn / (tp + fn),
             fp / (tp + fp), fn / (tn + fn), 2 * tp / (2 * tp + fp + fn))
   }, numeric(9)))
-  dimnames(S) <- list(colnames(F), c("sensitivity", "specificity", "ppv", "npv", "fpos_true", "fneg_true", "fpos_class", "fneg_class", "f1"))
+  dimnames(S) <- list(colnames(freq), c("sensitivity", "specificity", "ppv", "npv", "fpos_true", "fneg_true", "fpos_class", "fneg_class", "f1"))
   pos <- 0L
   if (!is.null(positive)) {
-    pos <- match(tolower(as.character(positive)), tolower(colnames(F)), nomatch = 0L)
+    pos <- match(tolower(as.character(positive)), tolower(colnames(freq)), nomatch = 0L)
     if (pos == 0L && is.numeric(positive) && positive >= 1 && positive <= L && positive == round(positive)) pos <- as.integer(positive)
     if (pos == 0L) stop("positive: '", positive, "' is neither a category of the response variable nor a number between 1 and ", L)
   }
@@ -234,14 +234,14 @@ print.mchaid_classification <- function(x, ...) {
   ok <- !is.na(node)
   if (!any(ok)) return(0)
   k <- max(node[ok])
-  F <- matrix(0, k, J)
+  freq <- matrix(0, k, J)
   agg <- rowsum(w[ok], (dvcode[ok] - 1L) * k + node[ok])
-  F[as.integer(rownames(agg))] <- agg[, 1]
-  F <- F[rowSums(F) > 0, colSums(F) > 0, drop = FALSE]
-  m <- min(dim(F)) - 1
+  freq[as.integer(rownames(agg))] <- agg[, 1]
+  freq <- freq[rowSums(freq) > 0, colSums(freq) > 0, drop = FALSE]
+  m <- min(dim(freq)) - 1
   if (m < 1) return(0)
-  E <- outer(rowSums(F), colSums(F)) / sum(F)
-  v <- sqrt(sum((F - E)^2 / E) / (sum(F) * m))
+  E <- outer(rowSums(freq), colSums(freq)) / sum(freq)
+  v <- sqrt(sum((freq - E)^2 / E) / (sum(freq) * m))
   if (is.finite(v)) abs(v) else 0
 }
 

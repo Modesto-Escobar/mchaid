@@ -52,6 +52,10 @@
     msg = "the node has no variation or no more than minsplit(%d) observations")
 }
 
+# F test of a model without residual variation: the groups differ without doubt (p = 0, F infinite) unless the
+# response does not vary either (sst: total sum of squares; q: sum of squares, the scale of the rounding errors)
+.f_exact <- function(sst, q) if (sst <= 1e-12 * q) c(1, NA, NA) else c(0, -Inf, Inf)
+
 # F test of the difference between the means of two groups (a, b: n, sum, sum of squares)
 .f_pair <- function(a, b) {
   if (a[1] <= 0 || b[1] <= 0) return(c(1, NA, NA))
@@ -61,10 +65,11 @@
   ssw <- (a[3] - a[2]^2 / a[1]) + (b[3] - b[2]^2 / b[1])
   sst <- q - s^2 / n
   dfr <- n - 2
-  if (dfr <= 0 || ssw <= 1e-12 * q) return(c(1, NA, NA))
+  if (dfr <= 0) return(c(1, NA, NA))
+  if (ssw <= 1e-12 * q) return(.f_exact(sst, q))
   ssb <- max(sst - ssw, 0)
-  F <- ssb / (ssw / dfr)
-  c(stats::pf(F, 1, dfr, lower.tail = FALSE), .aicc(.ll_gauss(ssw, n), 1, n), F)
+  Fst <- ssb / (ssw / dfr)
+  c(stats::pf(Fst, 1, dfr, lower.tail = FALSE), .aicc(.ll_gauss(ssw, n), 1, n), Fst)
 }
 
 # F test of the association of the response with the groups of a splitting variable: as a factor
@@ -98,9 +103,10 @@
     ssb <- sxy^2 / sxx
     rss <- sst - ssb
   }
-  if (df2 <= 0 || rss <= 1e-12 * Q) return(c(1, NA, NA))
-  F <- max(ssb, 0) / df1 / (rss / df2)
-  c(stats::pf(F, df1, df2, lower.tail = FALSE), .aicc(.ll_gauss(rss, N), df1, N), F)
+  if (df2 <= 0) return(c(1, NA, NA))
+  if (rss <= 1e-12 * Q) return(.f_exact(sst, Q))
+  Fst <- max(ssb, 0) / df1 / (rss / df2)
+  c(stats::pf(Fst, df1, df2, lower.tail = FALSE), .aicc(.ll_gauss(rss, N), df1, N), Fst)
 }
 
 # log-likelihood of a linear model with normal errors, as in the e(ll) of regress

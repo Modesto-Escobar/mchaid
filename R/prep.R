@@ -28,6 +28,9 @@
   yvars <- all.vars(formula[[2L]])
   rhs <- all.vars(formula[[3L]])
   if ("." %in% rhs) rhs <- c(setdiff(rhs, "."), setdiff(names(data), c(yvars, setdiff(rhs, "."), wvars)))
+  # variables removed with '-' (as in y ~ . - z) are left out: only those of the terms of the formula remain
+  labs <- attr(stats::terms(formula, data = data), "term.labels")
+  rhs <- intersect(rhs, unlist(lapply(labs, function(l) all.vars(str2lang(l)))))
   xtn <- names(xtile)
   if (length(xtile) > 0L && is.null(xtn)) stop("'xtile' must be a named vector: the names are the variables")
   allv <- unique(c(rhs, ordered, unordered, xtn))

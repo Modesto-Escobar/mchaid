@@ -1,3 +1,25 @@
+# mchaid 0.9.7
+
+* **`exhaust = TRUE` changes its results.** It used to merge down to two groups and test only that partition,
+  with a multiplier computed from the number of groups (1 for every unordered variable, so that almost any
+  variable with many categories was taken as significant). Now all the partitions found while merging are
+  tested and the best one is kept (it can have more than two branches), and the multiplier is the number of
+  pairs compared from the original categories (Biggs, de Ville and Suen, 1991). With many unordered
+  categories (15 or more) that multiplier is still anti-conservative: see `?mchaid`.
+* `maid()`: groups without variation of the response and different means were given p = 1, so they were merged
+  and a variable that explained the response perfectly did not split the node. They now have p = 0 and F
+  infinite.
+* The Bonferroni multiplier of the unordered variables (Stirling numbers) is computed by recurrence. The
+  explicit formula lost its precision with many categories (with `maxlevels` above about 25 it could even be
+  negative).
+* `tree_html()` and `plot(dir = )` no longer delete the folder of a previous page before writing the new one:
+  only the files of the page are overwritten and any other file is kept.
+* Variables removed in the formula, as in `y ~ . - z`, are no longer used as splitting variables.
+* The first two changes are not yet in the Stata commands, whose results differ from those of R in those cases.
+* For CRAN: DOIs of the references, Joseph N. Luchman as contributor and the authors of D3 and of the Roboto font
+  in `DESCRIPTION`; the examples
+  of `asnetCoin()` that need 'netCoin' run when it is installed and write in `tempdir()`.
+
 # mchaid 0.9.5
 
 * `plot.mchaid()` and `plot.maid()` draw by default the style of boxes (`treestyle = "boxes"`, as `tree_html()` already

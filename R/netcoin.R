@@ -65,11 +65,11 @@ asnetCoin <- function(x, label = "label", size = "n", labsize = NULL, color = "a
     body <- function(u) paste0("mean = ", fmt(st[u, "mean"]), "<br>sd = ", fmt(st[u, "sd"]), "<br>median = ", fmt(st[u, "median"]),
                                "<br>min = ", fmt(st[u, "min"]), ", max = ", fmt(st[u, "max"]))
   } else {
-    F <- t(vapply(seq_len(nn), function(u) colSums(x$freq[members[[u]], , drop = FALSE]), numeric(nlev)))
-    n <- rowSums(F)
-    pct <- round(100 * F / n, digits)
+    cnt <- t(vapply(seq_len(nn), function(u) colSums(x$freq[members[[u]], , drop = FALSE]), numeric(nlev)))
+    n <- rowSums(cnt)
+    pct <- round(100 * cnt / n, digits)
     colnames(pct) <- paste0("pct_", make.names(lev))
-    modal <- lev[apply(F, 1, which.max)]
+    modal <- lev[apply(cnt, 1, which.max)]
     resp <- data.frame(modal = modal, pct, stringsAsFactors = FALSE)
     body <- function(u) paste0(lev, ": ", format(pct[u, ], nsmall = digits, trim = TRUE), "%", collapse = "<br>")
   }

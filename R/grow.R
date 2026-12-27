@@ -74,11 +74,20 @@
       tab <- engine$table(pr$codes[idx], K)
       groups <- as.list(which(engine$count(tab) > 0))
       if (steps) say("Variable ", pr$name, ": ", length(groups), " categories: ", .catlist(preds, v, groups))
-      exh <- exhaust                                                 # a forced split that is not significant is merged down to two groups
+      toend <- FALSE                                                 # a forced split that is not significant is merged down to two groups
       repeat {
+      search <- exhaust && !toend                                    # exhaustive CHAID: every partition found while merging is a candidate
+      stage <- NULL                                                  # the best of them so far
       # ---- merging of categories
       repeat {
         g <- length(groups)
+        if (search && g > 1L) {                                      # the smallest p-value; ties: the smallest AICc, then the fewest groups
+          r <- engine$split(.group_table(tab, groups), pr$type)
+          p <- if (is.na(r[1])) 1 else signif(r[1], 9)
+          a <- if (is.na(r[2])) Inf else r[2]
+          if (steps) say("  Candidate partition: ", .catlist(preds, v, groups, " | "), ": p = ", .pfmt(r[1]))
+          if (is.null(stage) || p < stage$p || (p == stage$p && a <= stage$a)) stage <- list(groups = groups, p = p, a = a)
+        }
         if (g <= 2L) {
           if (steps) say("  Merging step: not needed, ", g, " categories remain")
           break
@@ -92,12 +101,13 @@
         ps <- res[1, ]
         aics <- res[2, ]
         if (steps) {
-          say("  Merging step: candidate pairs and p-value of their difference (the highest is merged if p > ", 1 - mergalpha, ")")
+          say("  Merging step: candidate pairs and p-value of their difference (the highest is merged",
+              if (exhaust || toend) "" else paste0(" if p > ", 1 - mergalpha), ")")
           for (k in seq_len(ncol(prs))) {
             say("      ", formatC(paste0(.grptext(pr, groups[[prs[1, k]]]), " + ", .grptext(pr, groups[[prs[2, k]]])), width = -46), formatC(.pfmt(ps[k]), width = 9))
           }
         }
-        if (max(ps) > 1 - mergalpha || exh) {
+        if (max(ps) > 1 - mergalpha || exhaust || toend) {
           sel <- which(tie(ps) == tie(max(ps)))
           if (length(sel) > 1L) {                                    # ties: the largest AIC, then at random
             a <- aics[sel]
@@ -120,6 +130,7 @@
           break
         }
       }
+      if (!is.null(stage)) groups <- stage$groups
       # ---- splitting test and Bonferroni adjustment
       g <- length(groups)
       gt <- .group_table(tab, groups)
@@ -128,7 +139,7 @@
       raw <- res[1]
       aic <- res[2]
       stat <- res[3]
-      mult <- if (!adj || g < 2L) 1 else .bonferroni(g, K, pr$type, exhaust, exact_bonf)
+      mult <- if (!adj || g < 2L) 1 else .bonferroni(g, K, pr$type, exhaust, exact_bonf, pr$float)
       padj <- raw * mult
       if (is.na(padj)) padj <- 1
       if (steps) {
@@ -136,8 +147,8 @@
             ", Bonferroni multiplier = ", format(mult, digits = 4), ", adjusted p = ", .pfmt(min(padj, 1)))
         trrows <- c(trrows, paste0(formatC(pr$name, width = -14), formatC(.catlist(preds, v, groups, " | "), width = -44), formatC(.pfmt(min(padj, 1)), width = 9)))
       }
-      if (isforced && !exh && g > 2L && min(padj, 1) >= spltalpha) {
-        exh <- TRUE
+      if (isforced && !toend && g > 2L && min(padj, 1) >= spltalpha) {
+        toend <- TRUE
         if (steps) say("  The forced split is not significant (adjusted p = ", .pfmt(min(padj, 1)), " is not below spltalpha(", spltalpha, ")): merging continues until two groups remain")
         next
       }

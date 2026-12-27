@@ -66,10 +66,10 @@ maid <- function(formula, data, ordered = NULL, unordered = NULL, xtile = NULL, 
   ssb <- sst - sse
   df1 <- k - 1
   df2 <- N - k
-  F <- if (df1 > 0 && df2 > 0 && sse > 0) (ssb / df1) / (sse / df2) else NA_real_
+  Fst <- if (df1 > 0 && df2 > 0 && sse > 0) (ssb / df1) / (sse / df2) else NA_real_
   list(nodes = nd, N = N, mean = m, sd = sqrt(sst / (N - 1)), sst = sst, sse = sse, ssb = ssb,
        r2 = if (sst > 0) ssb / sst else NA_real_, eta = if (sst > 0) sqrt(max(0, ssb / sst)) else NA_real_,
-       F = F, p = if (is.na(F)) NA_real_ else stats::pf(F, df1, df2, lower.tail = FALSE), df1 = df1, df2 = df2,
+       F = Fst, p = if (is.na(Fst)) NA_real_ else stats::pf(Fst, df1, df2, lower.tail = FALSE), df1 = df1, df2 = df2,
        risk = sse / N, risk0 = sst / N)
 }
 

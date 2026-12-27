@@ -28,3 +28,31 @@ test_that("the colours of maid are given as above and below", {
   expect_error(mchaid:::.maid_col(c(up = "orange", down = "navy")))
   expect_identical(mchaid:::.maid_col(list(c("navy", "orange"))), c("navy", "orange"))
 })
+
+test_that("groups without variation and different means are different, not equal", {
+  d <- data.frame(y = rep(c(1, 2, 3), each = 100), x = factor(rep(c("a", "b", "c"), each = 100)))
+  for (type in c("unordered", "ordered")) {
+    f <- if (type == "unordered") maid(y ~ x, d, minnode = 20, minsplit = 40)
+         else maid(y ~ x, d, ordered = "x", anova = TRUE, minnode = 20, minsplit = 40)
+    expect_equal(f$N_clusters, 3L, info = type)
+    expect_equal(unname(f$nodes[, "mean"]), c(1, 2, 3), info = type)
+    expect_equal(f$splitp[1, 1], 0, info = type)
+    expect_identical(f$splitstat[1, 1], Inf, info = type)
+  }
+  ## two constant categories are not merged with each other; those with the same constant are
+  d <- data.frame(x = factor(rep(c("a", "b", "c"), c(100, 100, 100))), y = rep(c(0, 5, 5), each = 100))
+  for (ex in c(FALSE, TRUE)) {
+    f <- maid(y ~ x, d, minnode = 20, minsplit = 40, exhaust = ex)
+    expect_identical(mchaid_node_labels(f, FALSE), c("x = a", "x in {b, c}"), info = paste("exhaust", ex))
+  }
+  ## a constant response is not split
+  expect_equal(mchaid:::.f_pair(c(10, 0, 0), c(10, 0, 0))[1], 1)
+  ## the graphs can write an infinite F
+  f <- maid(y ~ x, d, minnode = 20, minsplit = 40)
+  with_pdf(expect_error({
+    plot(f)
+    plot(f, treestyle = "classic")
+  }, NA))
+  skip_if_not_installed("jsonlite")
+  expect_error(tree_html(f, dir = new_dir("inf")), NA)
+})

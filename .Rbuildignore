@@ -5,3 +5,5 @@
 ^LICENSE\.md$
 ^README\.md$
 ^\.github$
+^STATA-pendiente\.md$
+^cran-comments\.md$
