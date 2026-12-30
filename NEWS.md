@@ -1,3 +1,9 @@
+# mchaid 0.9.8
+
+* With weights, the numbers of cases are shown rounded to whole numbers in the plots, in `tree_html()` and in the
+  netCoin graph. Percentages and results are still computed with the exact values.
+* The heading and the number of cases inside the nodes of the plots are a little further apart.
+
 # mchaid 0.9.7
 
 * **`exhaust = TRUE` changes its results.** It used to merge down to two groups and test only that partition,

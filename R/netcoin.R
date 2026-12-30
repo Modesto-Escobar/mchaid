@@ -81,7 +81,7 @@ asnetCoin <- function(x, label = "label", size = "n", labsize = NULL, color = "a
   type <- ifelse(seq_len(nn) == 1L, "root", ifelse(isleaf, "node", "split"))
   nlabel <- ifelse(isleaf, names_, splitvar)
   tip <- vapply(seq_len(nn), function(u) {
-    paste0("<b>", if (isleaf[u]) names_[u] else splitvar[u], "</b><br>", defin[u], "<br>n = ", format(n[u], big.mark = ",", trim = TRUE), "<br>",
+    paste0("<b>", if (isleaf[u]) names_[u] else splitvar[u], "</b><br>", defin[u], "<br>n = ", .fmtc(n[u]), "<br>",
            body(u),
            if (!isleaf[u]) paste0("<br>split p = ", .pfmt(min(splitp[u], 1))) else "")
   }, "")

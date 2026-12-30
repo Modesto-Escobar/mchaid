@@ -288,7 +288,7 @@
   addtext <- function(xx, yy, lab, h, adj = 0.5, box = FALSE) {
     texts[[length(texts) + 1L]] <<- list(x = xx, y = yy, lab = lab, h = h, adj = adj, box = box)
   }
-  fmtn <- function(v) format(v, big.mark = ",", trim = TRUE)
+  fmtn <- .fmtc
   segs <- NULL
   boxes <- list()
   pdone <- character(0)
@@ -331,8 +331,8 @@
       addtext(nx, top - 0.175, fh$lines, fh$h)
       addtext(nx, top - 0.355, nline, TR$fnn)
     } else {
-      addtext(nx, top - 0.16, fh$lines, fh$h)
-      addtext(nx, top - 0.385, nline, TR$fnn)
+      addtext(nx, top - 0.155, fh$lines, fh$h)
+      addtext(nx, top - 0.4, nline, TR$fnn)
     }
   }
   # newfmt: block over the branch under the box of a parent: name of the splitting variable and, under it, its test

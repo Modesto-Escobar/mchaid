@@ -57,6 +57,9 @@
   .loc(trimws(formatC(v, digits = 4, format = "g")), lang)
 }
 
+# a number of cases: a whole number also with weights (thousands separators; the percentages use the exact values)
+.fmtc <- function(v) format(round(v), big.mark = ",", trim = TRUE, scientific = FALSE)
+
 # a number of the response variable of maid (mean, median, SD, scale) with a fixed number of decimals (thousands separators from 1,000)
 .fmtd <- function(v, digits = 1, lang = "en") {
   if (is.na(v)) return("")
@@ -363,7 +366,7 @@
   dmax <- if (ismaid) max(c(abs(dev[-1L]), 0)) else 0
   if (dmax == 0) dmax <- 1
   # ---- texts of the nodes
-  nline <- vapply(seq_len(nt), function(u) .loc(paste0(format(nsz[u], big.mark = ",", trim = TRUE, scientific = FALSE), " (",
+  nline <- vapply(seq_len(nt), function(u) .loc(paste0(.fmtc(nsz[u]), " (",
                                                       formatC(100 * nsz[u] / N, format = "f", digits = 1), "%)"), lang), "")
   nname <- vapply(seq_len(nt), function(u) sub("@", num[u], tx$node, fixed = TRUE), "")
   l3 <- rep("", nt)
@@ -599,10 +602,11 @@
     px <- px_[u]
     ytop <- yc[d + 1L] + hb / 2
     addR(px - wb / 2, px + wb / 2, yc[d + 1L], hb, 1)
+    nlh <- 1L
     if (headcat) {
       fh <- fit_head(headlab[u], wb - 0.16)
       nlh <- length(fh$lines)
-      for (i in seq_len(nlh)) addT(ytop - (if (nlh == 1L) 0.17 else c(0.105, 0.25)[i]) * cex, px, "t", fh$lines[i], fh$h, TRUE)
+      for (i in seq_len(nlh)) addT(ytop - (if (nlh == 1L) 0.17 else c(0.095, 0.23)[i]) * cex, px, "t", fh$lines[i], fh$h, TRUE)
       nb <- as.character(num[u])                              # number of the node: small square on top of the top left corner
       bwid <- max(0.16, 0.064 * nchar(nb) + 0.08)
       addR(px - wb / 2, px - wb / 2 + bwid, ytop + 0.075, 0.15, if (isl[u]) 7 else 5)   # a terminal node: dark square with the number in white
@@ -611,7 +615,7 @@
       if (isl[u]) addR(px - wb / 2, px + wb / 2, ytop - 0.165, 0.27, 8)                 # (nodehead = "number") a terminal node: dark heading with the text in white
       addT(ytop - 0.17 * cex, px, "t", nname[u], fnm, TRUE, if (isl[u]) "white" else "black")
     }
-    addT(ytop - 0.39 * cex + (if (ismaid) 0.02 else 0), px, "t", nline[u], fnn)
+    addT(ytop - (if (nlh == 1L) 0.39 else 0.41) * cex + (if (ismaid) 0.02 else 0), px, "t", nline[u], fnn)
     lvl <- .shade_level(zz[u], shade)
     sgn <- if (u == 1L) 0 else if (zz[u] >= 0) 1 else -1
     if (ismaid || isbox) addT(ytop - (if (ismaid) 0.55 else 0.57) * cex, px, "t", l3[u], fnn)

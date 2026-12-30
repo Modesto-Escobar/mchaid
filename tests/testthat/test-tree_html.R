@@ -95,3 +95,16 @@ test_that("writing the page again keeps the other files of the folder", {
   expect_identical(readLines(file.path(dk, "data", "raw.csv")), "1")
   expect_match(paste(readLines(pg$file, warn = FALSE), collapse = ""), "mpg", fixed = TRUE)   # the page is the new one
 })
+
+test_that("with weights, the numbers of cases of the tree are whole numbers", {
+  tw <- tt
+  tw$w <- tw$Freq * 1.2345
+  fw <- mchaid(Survived ~ Class + Sex + Age, data = tw, weights = w, minnode = 30, minsplit = 60)
+  nodes <- tree_html(fw, treestyle = "classic", dir = tempfile("w-"))$data$nodes
+  whole <- "^n = [0-9]{1,3}(,[0-9]{3})*$"
+  for (u in nodes) {
+    expect_match(u$ncl, whole)
+    expect_match(u$nline, "^[0-9]{1,3}(,[0-9]{3})* \\(")
+    expect_false(grepl("<td>[0-9,]*\\.[0-9]+</td>", u$tip))
+  }
+})

@@ -1,8 +1,8 @@
 Package: mchaid
 Type: Package
 Title: Chi-Square and F Automatic Interaction Detection (CHAID, AID) Trees
-Version: 0.9.7
-Date: 2026-12-27
+Version: 0.9.8
+Date: 2026-12-30
 Authors@R: c(person("Modesto", "Escobar", email = "modesto@usal.es", role = c("aut", "cre")),
     person("Joseph N.", "Luchman", role = "ctb",
     comment = "Initial contributor: author of the Stata command 'chaid', on which this package is based"),

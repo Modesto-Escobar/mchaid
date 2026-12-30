@@ -175,7 +175,7 @@
   # ---- texts of the nodes
   loc <- .loc
   fmtn <- function(v, lang) .fmtd(v, digits, lang)              # mean, median, SD, quantiles and scale of maid: "digits" decimals
-  nline <- vapply(seq_len(nt), function(u) loc(paste0(format(nsz[u], big.mark = ",", trim = TRUE, scientific = FALSE), " (",
+  nline <- vapply(seq_len(nt), function(u) loc(paste0(.fmtc(nsz[u]), " (",
                                                     formatC(100 * nsz[u] / N, format = "f", digits = 1), "%)"), lang), "")
   nname <- vapply(seq_len(nt), function(u) sub("@", num[u], tx$node, fixed = TRUE), "")
   l3 <- rep("", nt)
@@ -244,7 +244,7 @@
                 "<br><span class='def'>", if (u == 1L) "all observations" else defin[u], "</span><br>n = ", nline[u])
     if (!ismaid) {
       h <- paste0(h, "<table class='dist'>", paste0("<tr><td><i style='background:", colv, "'></i>", dvl, "</td><td>", f1(PC[u, ]), "%</td><td>",
-                  format(CT[u, ], big.mark = ",", trim = TRUE), "</td></tr>", collapse = ""), "</table>")
+                  .fmtc(CT[u, ]), "</td></tr>", collapse = ""), "</table>")
     } else {
       h <- paste0(h, "<br>", tx$mean, " = ", fmtn(S[u, 2L], lang), if (u > 1L) paste0(" (", if (S[u, 2L] - S[1L, 2L] >= 0) "+" else "-", fmtn(abs(S[u, 2L] - S[1L, 2L]), lang), ")") else "",
                   "<br>", tx$sd, " = ", fmtn(sdv[u], lang), "<br>min = ", fmtn(S[u, 4L], lang), " &middot; Q1 = ", fmtn(S[u, 6L], lang),
@@ -281,7 +281,7 @@
       r$dj <- as.list(round(DT[[u]]$j, 3))
     }
     if (classic) {                                             # classic: "n = 1,234" in the box; under the terminal nodes of maid, its mean and SD
-      r$ncl <- paste0("n = ", format(nsz[u], big.mark = ",", trim = TRUE, scientific = FALSE))
+      r$ncl <- paste0("n = ", .fmtc(nsz[u]))
       if (ismaid) {
         r$mtxt <- paste0(tx$mean, " = ", fmtn(stc[u], lang))
         r$stxt <- paste0(tx$sd, " = ", fmtn(sdv[u], lang))
