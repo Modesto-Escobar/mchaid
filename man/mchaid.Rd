@@ -59,8 +59,8 @@ mchaid(formula, data, ordered = NULL, unordered = NULL, xtile = NULL,
     than the number of partitions, so with many unordered categories it does not hold the type I error
     at its nominal level (in simulations with a binary response, \code{spltalpha = 0.05} and no
     association: about 3\% of splits with 8 categories or fewer, 11\% with 15 and 23\% with 20). The
-    Stata command and the versions of this package up to 0.9.5 kept the last partition (always two
-    groups) and used another multiplier.}
+    Stata command up to version 1.0.0 and the versions of this package up to 0.9.5 kept the last
+    partition (always two groups) and used another multiplier.}
   \item{ordtable}{logical. For the final splitting test of an ordered variable use the
     likelihood-ratio test of the whole cross-tabulation, as for unordered variables, instead of a
     single linear term of the group code. Not available with \code{dvordered}.}

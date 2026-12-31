@@ -1,3 +1,11 @@
+# mchaid 0.9.9
+
+* Ordered splitting variables with a floating missing category (`missing = TRUE`): the Bonferroni multiplier was that
+  of an ordered variable without it, `choose(C-1, g-1)`. It is now Kass's one, `choose(C-2, g-2) + g*choose(C-2, g-1)`,
+  which is larger, so the adjusted p-values of these variables increase.
+* The Stata commands, version 1.0.1, have this correction and the ones of 0.9.7 (`exhaust` and `maid` without
+  variation within the groups).
+
 # mchaid 0.9.8
 
 * With weights, the numbers of cases are shown rounded to whole numbers in the plots, in `tree_html()` and in the

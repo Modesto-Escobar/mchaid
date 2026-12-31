@@ -22,6 +22,21 @@ test_that("the Bonferroni multipliers are the Stirling numbers and the formula o
   expect_equal(mchaid:::.bonferroni(3, 5, "o", FALSE), 6)          # ordered
 })
 
+test_that("the multiplier of an ordered variable with a floating category counts its partitions", {
+  ## the floating category (the last one) joins any group; the others only adjacent ones
+  partitions <- function(C, g) {
+    lab <- as.matrix(expand.grid(rep(list(seq_len(g)), C)))
+    ok <- apply(lab, 1, function(z) {
+      x <- z[-C]
+      length(unique(z)) == g && sum(diff(x) != 0) == length(unique(x)) - 1L
+    })
+    nrow(unique(t(apply(lab[ok, , drop = FALSE], 1, function(z) match(z, unique(z))))))
+  }
+  for (C in 3:6) for (g in 2:C) {
+    expect_equal(mchaid:::.bonferroni(g, C, "o", FALSE, float = TRUE), partitions(C, g), info = paste(C, g))
+  }
+})
+
 test_that("the F tests from sufficient statistics agree with lm() and t.test()", {
   y <- c(3, 5, 4, 8, 9, 7, 12, 11, 13, 10)
   grp <- rep(1:3, c(3, 3, 4))

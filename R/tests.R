@@ -193,9 +193,10 @@
 
 # Bonferroni multiplier of the splitting test: number of ways in which the C original categories of a
 # splitting variable can be merged into g groups (type "u": any categories; "o": adjacent categories only).
-# For unordered variables the Stata command mchaid sums the terms i = 0..g-2 of the formula of the Stirling
-# number of the second kind S(C, g) (sum over i = 0..g-1), so its multiplier is S(C, g) - (-1)^(g-1)/(g-1)!;
-# exact = TRUE gives S(C, g) (Kass, 1980).
+# For unordered variables chaid 2.2 and the early versions of mchaid summed only the terms i = 0..g-2 of the formula of
+# the Stirling number of the second kind S(C, g) (sum over i = 0..g-1), so their multiplier was
+# S(C, g) - (-1)^(g-1)/(g-1)! (exact = FALSE); exact = TRUE gives S(C, g) (Kass, 1980).
+# Ordered variables with a floating category (float): Kass's multiplier, choose(C-2, g-2) + g choose(C-2, g-1).
 # Exhaustive CHAID (Biggs et al., 1991) does not depend on g: it is the number of pairs of categories compared
 # while merging, one pair at a time, from C categories down to two. With i categories there are i(i-1)/2 pairs if
 # they are unordered, i-1 if they are ordered and 2i-3 if they are ordered with a floating "missing" one (float).
@@ -208,6 +209,7 @@
     S <- .stirling2(C, g)
     return(if (exact) S else S - (-1)^(g - 1) / factorial(g - 1))
   }
+  if (float) return(choose(C - 2, g - 2) + g * choose(C - 2, g - 1))
   choose(C - 1, g - 1)
 }
 

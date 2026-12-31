@@ -90,10 +90,12 @@ For `maid()`, 14 configurations were compared with Stata (`3411r2.dta` with `esc
 is identical and the statistics of every node (n, mean, standard deviation, minimum, quartiles and maximum)
 agree up to the rounding of the CSV file (1e-6).
 
-Those comparisons were made with version 0.9.5. Since 0.9.7 the R package differs on purpose from the Stata
-commands (until they are changed) in two cases: `exhaust`, where R keeps the best partition found while merging,
-with the multiplier of Biggs et al., and Stata keeps the last one (two groups); and `maid` when there is no
-variation within the groups, where R takes p = 0 and Stata p = 1.
+Those comparisons were made with version 0.9.5 of the package and `mchaid` 1.0.0. Versions 0.9.9 of the package and
+1.0.1 of the Stata commands, which have the same corrections of `exhaust`, of `maid` without variation within the
+groups and of the Bonferroni multiplier of the ordered variables with a floating category, were compared on 2026-12-31
+with simulated data (1,200 cases) in 21 configurations (`exhaust`, `missing`, `dvordered`, `ordtable`, `noadj`, weights,
+`forcevars`, `anova` and responses explained without error): the partition is identical and the p-values of the splits
+agree (relative differences below 1e-6).
 
 The statistics of every split (`fit$splitstat`) agree with `e(splitchi)` (Titanic: 434.469, 27.443, 142.727,
 22.058) and `e(splitF)` (mtcars: 79.561) of Stata, and the percentiles of the style of boxes with those of
